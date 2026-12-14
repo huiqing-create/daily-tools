@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "新聊天右键助手",
+  "description": "在 ChatGPT 网页版右键点击“新聊天”，即可在新标签页打开，保留当前对话。也支持鼠标中键和 Ctrl 点击。",
+  "version": "1.0.1",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "新聊天右键助手 · 使用说明",
+    "default_popup": "guide.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
