@@ -9,3 +9,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# QuotaRing 本机构建产物与个人设置
+/windows/quota-ring/build/
+QuotaRing.ini
+QuotaRing.log
+QuotaRing.lnk

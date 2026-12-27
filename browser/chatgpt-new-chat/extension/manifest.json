@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "双站新聊天 · 原生右键链接",
+  "version": "3.1.0",
+  "description": "在 ChatGPT 和 DeepSeek 的新对话按钮使用原生右键、中键和 Ctrl 点击。在 ChatGPT 侧栏的用量圆环内显示剩余整数。",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "background": {
+    "service_worker": "open-tab.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.deepseek.com/*"],
+      "js": ["new-conversation.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["quota-ring.js"],
+      "css": ["quota-ring.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

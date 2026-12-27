@@ -1,0 +1,16 @@
+/* 只有紧跟在扩展数字后面的菱形才隐藏。删除数字时由浏览器恢复原样。 */
+svg[data-no-autosize][viewBox="0 0 28 28"] > text[data-ncn-quota] + g {
+  visibility: hidden !important;
+}
+svg[data-no-autosize][viewBox="0 0 28 28"] > text[data-ncn-quota] {
+  pointer-events: none !important;
+  user-select: none;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  stroke: none;
+  letter-spacing: 0;
+  direction: ltr;
+  text-anchor: middle;
+  dominant-baseline: central;
+}

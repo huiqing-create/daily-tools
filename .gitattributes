@@ -1,0 +1,6 @@
+# 保持扩展源码与 ZIP 的字节一致，Windows 构建脚本检出时使用 CRLF。
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ico binary
+*.png binary
+*.zip binary
