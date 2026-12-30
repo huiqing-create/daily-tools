@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>余额设置 · OpenAI API</title>
+  <link rel="stylesheet" href="settings.css">
+  <script src="settings.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/48.png" width="30" height="30" alt="">
+      <h1>余额设置</h1>
+      <a href="https://platform.openai.com/home" target="_blank" rel="noopener noreferrer">
+        打开官网
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+    </header>
+
+    <section class="summary" aria-label="当前余额与连接状态">
+      <div class="line">
+        <h2 id="source">OpenAI API 可用余额</h2>
+        <span id="status" role="status">正在读取…</span>
+      </div>
+      <div id="amount">—</div>
+      <p id="time">上次刷新 —</p>
+      <p id="hint"></p>
+      <p class="origin">余额仅来自官网接口 <code>credit_grants</code> 的 <code>total_available</code> 字段</p>
+    </section>
+
+    <section aria-labelledby="sessionTitle">
+      <h2 id="sessionTitle">官网会话</h2>
+      <p>保存后，扩展每 10 秒在后台查询一次余额。你可以关闭官网页面。</p>
+      <div class="fields">
+        <label for="token">会话凭证</label>
+        <input id="token" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"
+               placeholder="sess- 开头，可带 Bearer 前缀" aria-describedby="privacy" required disabled>
+        <label for="org">组织 ID</label>
+        <input id="org" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"
+               placeholder="org- 开头，与凭证属于同一账号" aria-describedby="privacy" required disabled>
+      </div>
+      <aside id="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 14v3"/></svg>
+        <div>
+          <strong>会话凭证权限较高，仅限本人使用，请勿分享。</strong>
+          <p>只粘贴对应的值，勿粘贴整条 curl 命令。扩展仅在当前浏览器会话的内存中保存这两项信息，只发往 api.openai.com。</p>
+          <p>完全退出浏览器、停用或重载扩展、会话过期后，需重新填写。</p>
+        </div>
+      </aside>
+      <div class="actions">
+        <button type="button" class="primary" id="save" disabled>保存会话</button>
+        <button type="button" id="clear" disabled>清除会话</button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

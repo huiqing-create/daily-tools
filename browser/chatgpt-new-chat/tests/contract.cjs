@@ -10,8 +10,10 @@ const {createHash} = require('node:crypto');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '../extension'));
 const data = name => fs.readFileSync(path.join(root,name));
 const js = name => data(name).toString('utf8');
-// 直接从用户提供的 new-chat-native-3.0.0.zip 内各条目计算。
+// 新对话脚本和图标来自 3.0.0 发行包，圆环脚本和样式来自 3.1.0 发行版。
 const original = {
+  'quota-ring.js':'98f074df335cf365ba3f9e35fd9b8cfb805124e9a1184b9c6d4e3a7d19ad90f7',
+  'quota-ring.css':'019ef08034cc4e8fa909f0cf8c816d09a6805c79101543f4bde4cb1d844219d2',
   'new-conversation.js':'2281a30428e47f2179c24f5197f9ab3231e8b0a038fd057c48428f2c7dee373c',
   'open-tab.js':'091a51337d7eb1f64a49da578af10d3ab24851d798260cff212f612816662ea6',
   'icons/16.png':'114d1ed0fa79771a9deaed39d723107a33ae05e250d79ebb104958e4a4948edc',
@@ -27,28 +29,52 @@ function inventory(dir) {
     return [path.relative(root,file).split(path.sep).join('/')];
   });
 }
-assert.deepEqual(inventory(root).sort(),[...Object.keys(original),'manifest.json','quota-ring.js','quota-ring.css'].sort());
+const releaseFiles = [...Object.keys(original), 'manifest.json', 'background.js',
+  'balance-core.js', 'balance-sidebar.js', 'balance-sidebar.css',
+  'popup.html', 'popup.js', 'popup.css', 'settings.css', 'settings.html', 'settings.js', 'credit-client.js', 'credit-core.js'];
+assert.deepEqual(inventory(root).sort(),releaseFiles.slice().sort());
 for (const [name,sha] of Object.entries(original)) {
   assert.equal(createHash('sha256').update(data(name)).digest('hex'),sha,name);
 }
 const m=JSON.parse(js('manifest.json'));
 assert.equal(m.manifest_version,3);
-assert.equal(m.version,'3.1.0');
+assert.equal(m.version,'3.4.2');
 assert.deepEqual(m.icons,Object.fromEntries([16,32,48,128].map(n=>[n,'icons/'+n+'.png'])));
-assert.deepEqual(m.background,{service_worker:'open-tab.js'});
-for(const key of ['permissions','host_permissions','optional_permissions','optional_host_permissions',
-  'externally_connectable','web_accessible_resources','action','options_page','options_ui']) {
+assert.deepEqual(m.background,{service_worker:'background.js'});
+assert.deepEqual(m.permissions.slice().sort(),['alarms','storage']);
+assert.deepEqual(m.host_permissions,['https://api.openai.com/*']);
+assert.deepEqual(m.options_ui,{page:'settings.html',open_in_tab:true});
+assert(m.content_security_policy.extension_pages.includes('connect-src https://api.openai.com/v1/dashboard/billing/credit_grants;'));
+assert.equal((js('credit-client.js').match(/fetch\s*\(/g)||[]).length,1);
+assert(!/chrome\.(?:cookies|webRequest|debugger)|navigator\.clipboard|localStorage|console\./.test(releaseFiles.filter(f=>f.endsWith('.js')).map(js).join('\n')));
+assert.equal(createHash('sha256').update(Buffer.from(m.key,'base64')).digest('hex').slice(0,32)
+  .replace(/./g,s=>String.fromCharCode(97+parseInt(s,16))), 'nhffdljaepbojpehocajmeikccjaejdp');
+for(const f of ['background.js','balance-sidebar.js','popup.js','settings.js','credit-core.js']){
+  assert(!/tabs\.(create|update|reload|remove)|windows\.create|window\.open|fetch\s*\(/.test(js(f)),f);
+}
+assert.equal(m.action.default_popup,'popup.html');
+for(const key of ['optional_permissions','optional_host_permissions',
+  'externally_connectable','web_accessible_resources','options_page']) {
   assert(!Object.hasOwn(m,key),'意外增加清单字段 '+key);
 }
 const sites=['https://chatgpt.com','https://chat.deepseek.com'];
-assert.equal(m.content_scripts.length,2);
-const [chat,quota]=m.content_scripts;
+assert.equal(m.content_scripts.length,3);
+const [chat,quota,sidebar]=m.content_scripts;
 assert.deepEqual(chat,{matches:sites.map(site=>site+'/*'),js:['new-conversation.js'],run_at:'document_start'});
 assert.deepEqual({world:'ISOLATED',all_frames:false,...quota},
   {matches:[sites[0]+'/*'],js:['quota-ring.js'],css:['quota-ring.css'],run_at:'document_idle',world:'ISOLATED',all_frames:false});
-assert(js('quota-ring.js').trim().length>0);
-new vm.Script(js('quota-ring.js'),{filename:'quota-ring.js'});
-console.log('通过：文件清单、原版两个脚本与四张图标逐字节核对、权限、站点隔离与新脚本语法。');
+assert.deepEqual({world:'ISOLATED',all_frames:false,...sidebar},
+  {matches:[sites[0]+'/*'],js:['balance-sidebar.js'],css:['balance-sidebar.css'],run_at:'document_idle',world:'ISOLATED',all_frames:false});
+const all=releaseFiles.filter(n=>/\.(js|html|json)$/.test(n)).map(js).join('\n');
+assert(!/nativeMessaging|connectNative|sendNativeMessage|\/organization\/costs|balance:(?:sample|mode|setup)|费用估算|预估余额|官网快照|本机配置|platform\.js/.test(all),'旧余额来源残留');
+assert.equal((all.match(/\bfetch\s*\(/g)||[]).length,1);
+assert(js('credit-client.js').includes("const url = 'https://api.openai.com/v1/dashboard/billing/credit_grants'"));
+for(const filename of releaseFiles.filter(file => file.endsWith('.js'))) {
+  const source = js(filename);
+  assert(source.trim().length > 0,filename);
+  new vm.Script(source,{filename});
+}
+console.log('通过：文件清单，旧版新对话、圆环和四张图标逐字节核对，权限、站点隔离与脚本语法。');
 
 const calls=[];
 let handler;

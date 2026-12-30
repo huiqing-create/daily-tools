@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7fb;
+  --panel: #fff;
+  --ink: #182037;
+  --muted: #565f76;
+  --line: #dfe3ee;
+  --border: #b4bdd2;
+  --accent: #3649ca;
+  --wash: #edf0ff;
+  --warn: #97430c;
+  --card: #3244c6;
+  font: 14px/1.6 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161e;
+    --panel: #1d202a;
+    --ink: #f4f5ff;
+    --muted: #b8bfd2;
+    --line: #333949;
+    --border: #646f8a;
+    --accent: #b5beff;
+    --wash: #2d3359;
+    --warn: #ffc698;
+    --card: #3445ba;
+  }
+}
+* { box-sizing: border-box; }
+p:empty { display: none; }
+body, h1, h2, p { margin: 0; }
+body { padding: clamp(16px, 4vh, 48px) 16px; font: inherit; }
+main { max-width: 600px; margin-inline: auto; }
+header, .line, .actions, a { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+header { margin: 0 2px 16px; }
+h1 { font-size: 21px; font-weight: 650; }
+h2 { font-size: 16px; font-weight: 600; }
+a, button { color: var(--accent); font-weight: 600; cursor: pointer; }
+a { gap: 4px; margin-left: auto; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+p { margin-top: 5px; color: var(--muted); overflow-wrap: anywhere; }
+section { padding: 20px 24px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+section + section { margin-top: 16px; }
+.summary {
+  color: #fff;
+  border: 0;
+  background: repeating-radial-gradient(circle at 112% 40%, transparent 0 18px, #ffffff14 18.5px 19px, transparent 19.5px 20px) right / 45% 100% no-repeat,
+              linear-gradient(115deg, var(--card) 35%, #4559d4);
+}
+.line { justify-content: space-between; gap: 6px; }
+.summary h2 { font-size: 14px; }
+#status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 10px; border-radius: 20px; background: #13258455; }
+#status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #cdd4ff; }
+#status.connected::before { background: #83f5c7; }
+#status.failed::before { background: #ffcb86; }
+#amount { font-weight: 650; font-size: 34px; line-height: 1.3; letter-spacing: -.6px; margin-top: 6px; overflow-wrap: anywhere; }
+.summary p { font-size: 13px; color: inherit; }
+#time { opacity: .95; }
+.summary .origin { border-top: 1px solid #ffffff38; padding-top: 11px; margin-top: 14px; }
+code { font: 13px/1.6 Consolas, monospace; }
+button, input { font: inherit; border-radius: 8px; }
+button { background: var(--wash); border: none; padding: 8px 16px; font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+button:not(:disabled):hover { filter: brightness(.93); }
+button.primary { background: #394cd5; color: #fff; }
+.fields { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 18px; margin-block: 18px; }
+label { font-weight: 600; }
+input { border: 1px solid var(--border); color: var(--ink); background: var(--panel); width: 100%; padding: 9px 12px; }
+input::placeholder { color: var(--muted); }
+input::-ms-reveal { display: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+aside { display: flex; align-items: flex-start; gap: 9px; padding: 12px; font-size: 13px; background: var(--bg); border-radius: 10px; }
+aside svg { flex: none; margin-top: 2px; color: var(--accent); }
+aside p { margin-top: 3px; }
+.actions { margin-top: 18px; }
+#clear { margin-left: auto; }
+#clear:not(:disabled):hover { color: var(--warn); }
+#feedback { color: var(--accent); margin-top: 10px; }
+#feedback.invalid { color: var(--warn); }
+@media (max-width: 500px) {
+  body { padding: 16px 10px; }
+  section { padding: 16px; }
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  label + input:not(:last-child) { margin-bottom: 6px; }
+  button { padding-inline: 10px; }
+  .actions { gap: 6px; }
+  #amount { font-size: 29px; }
+}
+@media (forced-colors: active) {
+  button, section { border: 1px solid currentColor; }
+}

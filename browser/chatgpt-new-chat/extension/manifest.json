@@ -1,27 +1,75 @@
 {
   "manifest_version": 3,
   "name": "双站新聊天 · 原生右键链接",
-  "version": "3.1.0",
-  "description": "在 ChatGPT 和 DeepSeek 的新对话按钮使用原生右键、中键和 Ctrl 点击。在 ChatGPT 侧栏的用量圆环内显示剩余整数。",
+  "version": "3.4.2",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApGvDMYsrwS3L+zDnk2sNZ2BwK02l6c1q6L4czOqb0BvAn9L5BLP87pVDCcmDc0uMnHf0EfMhjGwQhxJ++KCTEEJ4zB4iUGs8qjxH8D6NKdv7+FKt8hN4QLWWtBEGdIgP9UHz+BOJTi6/bbAUdsQqAvdR+V8WR1ueArwGgFJIN3RCDn6EvaQe9vGbWTbisnZMJtFxA0G++RyJiPHHqgmGI7HM7lKw+gS5E7PQWVsu7W5oR/dxg+UWRBHCHM2dv7b3U22CVcEWN1wIsIpqwkgQEggGVYPXxEbEEcVLZ6AycK5jBHLLp9cLz/m6VrzvwNtusjjnb268YWxkk0n8SvWW4QIDAQAB",
+  "description": "保留 ChatGPT 和 DeepSeek 新聊天原生右键、中键和 Ctrl 点击。显示 ChatGPT 剩余用量。手动配置会话后，每 10 秒后台查询 OpenAI API 赠金余额。",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://api.openai.com/*"
+  ],
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://api.openai.com/v1/dashboard/billing/credit_grants; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+  },
   "background": {
-    "service_worker": "open-tab.js"
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "OpenAI API 余额与 ChatGPT 用量",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
   },
   "content_scripts": [
     {
-      "matches": ["https://chatgpt.com/*", "https://chat.deepseek.com/*"],
-      "js": ["new-conversation.js"],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "new-conversation.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://chatgpt.com/*"],
-      "js": ["quota-ring.js"],
-      "css": ["quota-ring.css"],
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "quota-ring.js"
+      ],
+      "css": [
+        "quota-ring.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "balance-sidebar.js"
+      ],
+      "css": [
+        "balance-sidebar.css"
+      ],
       "run_at": "document_idle"
     }
   ]
